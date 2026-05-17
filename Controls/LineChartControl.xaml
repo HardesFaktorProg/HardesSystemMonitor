@@ -1,0 +1,41 @@
+<UserControl x:Class="HardesSystemMonitor.Controls.LineChartControl"
+             x:Name="Root"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Height="230">
+    <Border Background="#171B2B"
+            CornerRadius="18"
+            Padding="16"
+            BorderBrush="#252B42"
+            BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <DockPanel>
+                <TextBlock Text="{Binding Title, ElementName=Root}"
+                           FontSize="16"
+                           FontWeight="Black"/>
+                <TextBlock x:Name="LatestText"
+                           DockPanel.Dock="Right"
+                           HorizontalAlignment="Right"
+                           Foreground="#9BA3B8"
+                           FontWeight="SemiBold"/>
+            </DockPanel>
+
+            <Canvas x:Name="ChartCanvas"
+                    Grid.Row="1"
+                    Margin="0,12,0,10"
+                    Background="#10131F"
+                    ClipToBounds="True"/>
+
+            <TextBlock Grid.Row="2"
+                       Text="последние 80 замеров"
+                       Foreground="#9BA3B8"
+                       FontSize="12"/>
+        </Grid>
+    </Border>
+</UserControl>

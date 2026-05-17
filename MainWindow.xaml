@@ -1,0 +1,266 @@
+<Window x:Class="HardesSystemMonitor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:HardesSystemMonitor.Controls"
+        Title="Hardes System Monitor"
+        Width="1360"
+        Height="880"
+        MinWidth="1100"
+        MinHeight="720"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Bg}"
+        FontFamily="Segoe UI">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="275"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="#0C0F1A" BorderBrush="#20263B" BorderThickness="0,0,1,0">
+            <DockPanel Margin="20">
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="HARDES" FontSize="30" FontWeight="Black" Foreground="{StaticResource Accent2}"/>
+                    <TextBlock Text="SYSTEM MONITOR 1.1" FontSize="13" Foreground="{StaticResource TextMuted}" Margin="0,0,0,28"/>
+
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                        <StackPanel>
+                            <TextBlock Text="СОСТОЯНИЕ ПК" FontSize="12" Foreground="{StaticResource TextMuted}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding SystemStatus}" FontSize="26" FontWeight="Black" Foreground="{Binding StatusBrush}" Margin="0,6,0,0"/>
+                            <TextBlock Text="{Binding HealthScoreText}" FontSize="42" FontWeight="Black" Margin="0,4,0,0"/>
+                            <TextBlock Text="{Binding LastUpdateText}" FontSize="12" Foreground="{StaticResource TextMuted}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Button Content="▶ Запустить мониторинг" Command="{Binding StartCommand}"/>
+                    <Button Content="⏸ Остановить" Command="{Binding StopCommand}"/>
+                    <Button Content="🔎 Скан драйверов" Command="{Binding ScanDriversCommand}"/>
+                    <Button Content="💾 Экспорт отчёта CSV" Command="{Binding ExportCsvCommand}"/>
+                    <Button Content="📊 Экспорт истории CSV" Command="{Binding ExportHistoryCsvCommand}"/>
+                    <Button Content="📁 Открыть папку логов" Command="{Binding OpenLogsCommand}"/>
+
+                    <Separator Margin="0,22,0,18" Background="#252B42"/>
+
+                    <TextBlock Text="Порог тревоги" FontSize="13" Foreground="{StaticResource TextMuted}" FontWeight="SemiBold"/>
+                    <TextBlock Text="CPU: 85°C" Foreground="{StaticResource TextMuted}" Margin="0,8,0,0"/>
+                    <TextBlock Text="GPU: 83°C" Foreground="{StaticResource TextMuted}"/>
+                    <TextBlock Text="GPU Hot Spot: 95°C" Foreground="{StaticResource TextMuted}"/>
+                    <TextBlock Text="RAM: 90%" Foreground="{StaticResource TextMuted}"/>
+                    <TextBlock Text="SSD/HDD: &lt; 10% свободно" Foreground="{StaticResource TextMuted}"/>
+                    <TextBlock Text="Драйверы: Error/Warning за 7 дней" Foreground="{StaticResource TextMuted}"/>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Bottom">
+                    <TextBlock Text="Данные зависят от железа, драйверов и прав запуска. Для максимума сенсоров запускай от администратора. CSV сохраняется в UTF-8 и открывается в Excel."
+                               TextWrapping="Wrap"
+                               Foreground="{StaticResource TextMuted}"
+                               FontSize="12"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="22">
+                <DockPanel Margin="0,0,0,12">
+                    <StackPanel DockPanel.Dock="Left">
+                        <TextBlock Text="Панель работоспособности" FontSize="32" FontWeight="Black"/>
+                        <TextBlock Text="CPU • GPU • RAM • Диски • Сеть • Процессы • Драйверы • CSV экспорт" Foreground="{StaticResource TextMuted}" FontSize="14"/>
+                    </StackPanel>
+                    <TextBlock DockPanel.Dock="Right"
+                               Text="{Binding AppUptimeText}"
+                               VerticalAlignment="Center"
+                               Foreground="{StaticResource TextMuted}"
+                               FontSize="14"/>
+                </DockPanel>
+
+                <ItemsControl ItemsSource="{Binding OverviewCards}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Width="235" Height="150" BorderBrush="{Binding AccentBrush}">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="{Binding Title}" Foreground="{StaticResource TextMuted}" FontSize="13" FontWeight="SemiBold"/>
+                                    <TextBlock Grid.Row="1" Text="{Binding Primary}" FontSize="31" FontWeight="Black" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="2" Text="{Binding Secondary}" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <controls:LineChartControl Grid.Column="0"
+                                               Title="CPU LOAD"
+                                               Suffix="%"
+                                               MaxY="100"
+                                               Values="{Binding CpuLoadHistory}"
+                                               StrokeBrush="{StaticResource Accent2}"
+                                               Margin="8"/>
+
+                    <controls:LineChartControl Grid.Column="1"
+                                               Title="GPU TEMP"
+                                               Suffix="°C"
+                                               MaxY="100"
+                                               Values="{Binding GpuTempHistory}"
+                                               StrokeBrush="{StaticResource Accent}"
+                                               Margin="8"/>
+
+                    <controls:LineChartControl Grid.Column="2"
+                                               Title="RAM USAGE"
+                                               Suffix="%"
+                                               MaxY="100"
+                                               Values="{Binding RamHistory}"
+                                               StrokeBrush="{StaticResource Good}"
+                                               Margin="8"/>
+                </Grid>
+
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.05*"/>
+                        <ColumnDefinition Width="0.95*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Дополнительные датчики" FontSize="20" FontWeight="Black" Margin="0,0,0,12"/>
+                            <DataGrid ItemsSource="{Binding AdditionalSensors}" AutoGenerateColumns="False" Height="250">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Группа" Binding="{Binding Category}" Width="120"/>
+                                    <DataGridTextColumn Header="Датчик" Binding="{Binding Name}" Width="*"/>
+                                    <DataGridTextColumn Header="Значение" Binding="{Binding Value}" Width="120"/>
+                                    <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="110"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Диагностика драйверов" FontSize="20" FontWeight="Black" Margin="0,0,0,4"/>
+                            <TextBlock Text="Проверяет System/Application Event Log за 7 дней: GPU-драйверы, Kernel-PnP, WHEA, storage/NVMe/SATA." Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,12"/>
+                            <DataGrid ItemsSource="{Binding DriverIssues}" AutoGenerateColumns="False" Height="225">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Время" Binding="{Binding TimeText}" Width="140"/>
+                                    <DataGridTextColumn Header="Уровень" Binding="{Binding Level}" Width="80"/>
+                                    <DataGridTextColumn Header="Источник" Binding="{Binding Source}" Width="150"/>
+                                    <DataGridTextColumn Header="Событие" Binding="{Binding EventId}" Width="90"/>
+                                    <DataGridTextColumn Header="Сообщение" Binding="{Binding Message}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.1*"/>
+                        <ColumnDefinition Width="0.9*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Диски" FontSize="20" FontWeight="Black" Margin="0,0,0,12"/>
+                            <ItemsControl ItemsSource="{Binding DiskMetrics}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#10131F" CornerRadius="12" Padding="12" Margin="0,0,0,8" BorderBrush="#252B42" BorderThickness="1">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="2*"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" FontWeight="Bold"/>
+                                                    <TextBlock Text="{Binding Format}" Foreground="{StaticResource TextMuted}" FontSize="12"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Text="{Binding UsageText}" FontWeight="SemiBold"/>
+                                                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding UsedPercent}" Height="7" Margin="0,7,20,0"/>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="2" Text="{Binding TemperatureText}" HorizontalAlignment="Right" Foreground="{Binding StatusBrush}" FontWeight="Bold"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Сеть" FontSize="20" FontWeight="Black" Margin="0,0,0,12"/>
+                            <ItemsControl ItemsSource="{Binding NetworkMetrics}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#10131F" CornerRadius="12" Padding="12" Margin="0,0,0,8" BorderBrush="#252B42" BorderThickness="1">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" FontWeight="Bold"/>
+                                                <TextBlock Text="{Binding SpeedText}" Foreground="{StaticResource Accent2}" FontSize="16" FontWeight="SemiBold" Margin="0,6,0,0"/>
+                                                <TextBlock Text="{Binding TotalText}" Foreground="{StaticResource TextMuted}" FontSize="12"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.15*"/>
+                        <ColumnDefinition Width="0.85*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Топ процессов" FontSize="20" FontWeight="Black" Margin="0,0,0,12"/>
+                            <DataGrid ItemsSource="{Binding TopProcesses}" AutoGenerateColumns="False" Height="250">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Процесс" Binding="{Binding Name}" Width="*"/>
+                                    <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="80"/>
+                                    <DataGridTextColumn Header="CPU" Binding="{Binding CpuText}" Width="90"/>
+                                    <DataGridTextColumn Header="RAM" Binding="{Binding MemoryText}" Width="110"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Тревоги и события" FontSize="20" FontWeight="Black" Margin="0,0,0,12"/>
+                            <ItemsControl ItemsSource="{Binding Alerts}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#10131F" CornerRadius="12" Padding="12" Margin="0,0,0,8" BorderBrush="{Binding Brush}" BorderThickness="1">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Title}" FontWeight="Bold" Foreground="{Binding Brush}"/>
+                                                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Foreground="{StaticResource TextMain}" Margin="0,4,0,0"/>
+                                                <TextBlock Text="{Binding TimeText}" Foreground="{StaticResource TextMuted}" FontSize="11" Margin="0,4,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>
